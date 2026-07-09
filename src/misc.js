@@ -86,6 +86,14 @@ export async function disableAll(en) {
 }
 
 export async function initializeSources(updateSource = false) {
+    // canvas.perception.initialize() only recomputes LOS/fog for vision sources
+    // that already exist; it doesn't create one for a token that just became a
+    // source (e.g. a shared-vision token after a settings toggle or page load).
+    // Each token's VisionSource must be (re)built explicitly first.
+    for (const token of canvas.tokens.placeables) {
+        token.initializeVisionSource?.();
+    }
+
     canvas.perception.initialize({
         sight: { initialize: true, refresh: true },
         lighting: { refresh: true },
